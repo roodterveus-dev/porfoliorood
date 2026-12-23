@@ -18,6 +18,7 @@ export const translations = {
     hero: {
       viewProjects: "View Projects",
       getInTouch: "Get in Touch",
+      currentlyWorking: "Currently working on",
     },
     headings: {
       about: "About",
@@ -65,6 +66,7 @@ export const translations = {
     hero: {
       viewProjects: "Voir les projets",
       getInTouch: "Me contacter",
+      currentlyWorking: "En cours",
     },
     headings: {
       about: "À propos",
@@ -112,6 +114,7 @@ export const translations = {
     hero: {
       viewProjects: "Gade Pwojè yo",
       getInTouch: "Kontakte Mwen",
+      currentlyWorking: "M ap travay sou li kounye a",
     },
     headings: {
       about: "Konsènan mwen",

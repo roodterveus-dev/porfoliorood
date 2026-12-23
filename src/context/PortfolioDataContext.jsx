@@ -8,6 +8,7 @@ export const defaultContent = {
   about: defaults.about,
   projects: defaults.projects,
   experience: defaults.experience,
+  currentWork: defaults.currentWork,
   gallery: defaults.gallery,
   socials: defaults.socials,
 };
@@ -39,6 +40,7 @@ export function PortfolioDataProvider({ children }) {
                 about: data.about ?? defaults.about,
                 projects: data.projects ?? defaults.projects,
                 experience: data.experience ?? defaults.experience,
+                currentWork: data.currentWork ?? defaults.currentWork,
                 gallery: data.gallery ?? defaults.gallery,
                 socials: data.socials ?? defaults.socials,
               });

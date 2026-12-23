@@ -3,7 +3,7 @@ import { usePortfolioData } from "../context/PortfolioDataContext";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function Hero() {
-  const { profile } = usePortfolioData();
+  const { profile, currentWork } = usePortfolioData();
   const { t, pick } = useLanguage();
 
   return (
@@ -64,6 +64,58 @@ export default function Hero() {
               {t.hero.getInTouch}
             </a>
           </motion.div>
+
+          {currentWork?.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              className="mt-10 max-w-xl mx-auto md:mx-0 text-left"
+            >
+              <p className="flex items-center justify-center md:justify-start gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                <span className="relative flex h-2.5 w-2.5" aria-hidden>
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75 animate-ping" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+                </span>
+                {t.hero.currentlyWorking}
+              </p>
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+                {currentWork.map((item) => {
+                  const body = (
+                    <>
+                      <span className="block font-display font-semibold text-text">
+                        {item.title}
+                      </span>
+                      {item.role && (
+                        <span className="mt-0.5 block text-xs font-medium text-accent">
+                          {pick(item.role)}
+                        </span>
+                      )}
+                      <span className="mt-1 block text-sm text-muted leading-snug">
+                        {pick(item.description)}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={item.id}>
+                      {item.url ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="glass glass-hover block h-full rounded-xl p-4"
+                        >
+                          {body}
+                        </a>
+                      ) : (
+                        <div className="glass block h-full rounded-xl p-4">{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.div>
+          )}
         </div>
 
         {profile.avatar && (

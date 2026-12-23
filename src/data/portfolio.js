@@ -71,9 +71,54 @@ export const about = {
   ],
 };
 
+// Work in progress — shown under the intro in the Hero section with a
+// "Currently working on" label. Not stored in Firestore yet, so this file is
+// the source of truth for it.
+export const currentWork = [
+  {
+    id: "college-beraca",
+    title: "Collège Béraca",
+    description: {
+      en: "School website with online report cards, pre-registration, and an admin area for grades.",
+      fr: "Site web scolaire avec bulletins en ligne, pré-inscription et espace d'administration des notes.",
+      ht: "Sitwèb lekòl ak kanè an liy, pre-enskripsyon, ak yon espas administrasyon pou nòt yo.",
+    },
+    url: "https://college-beraca.vercel.app",
+  },
+  {
+    id: "nextgen-coders",
+    title: "NextGen Coders — USFAH Campus Nord",
+    role: {
+      en: "General Coordination & Social Media",
+      fr: "Coordination générale & Réseaux sociaux",
+      ht: "Koòdinasyon jeneral & Rezo sosyal",
+    },
+    description: {
+      en: "Student tech community: workshops, talks, project showcases, and coding challenges every two months.",
+      fr: "Communauté tech étudiante : ateliers, conférences, présentations de projets et défis de code tous les deux mois.",
+      ht: "Kominote teknoloji etidyan: atelye, konferans, prezantasyon pwojè ak defi kòd chak de mwa.",
+    },
+    url: "",
+  },
+];
+
 // Each project: add an `image` (path under src/assets/images) and a `date`
 // once you send them — they'll show up on the card automatically.
 export const projects = [
+  {
+    id: "college-beraca",
+    title: "Collège Béraca",
+    description: {
+      en: "Website for Collège Béraca, a school in La Pointe, Port-de-Paix, Haiti — photo carousel, MENFP programs, filterable gallery, and a pre-registration form. Parents look up report cards online with a student code, and staff import grades from Excel and export every promotion's report cards to Excel or PDF from a private admin area.",
+      fr: "Site web du Collège Béraca, une école de La Pointe, Port-de-Paix, Haïti — carrousel de photos, programmes du MENFP, galerie filtrable et formulaire de pré-inscription. Les parents consultent les bulletins en ligne avec le code élève, et le personnel importe les notes depuis Excel et exporte les carnets de chaque promotion en Excel ou PDF depuis un espace administration privé.",
+      ht: "Sitwèb Collège Béraca, yon lekòl nan La Pointe, Port-de-Paix, Ayiti — karousèl foto, pwogram MENFP, galri ak filt, ak yon fòm pre-enskripsyon. Paran yo gade kanè elèv yo an liy ak kòd elèv la, epi pèsonèl la enpòte nòt depi Excel e ekspòte kanè chak promosyon an Excel oswa PDF nan yon espas administrasyon prive.",
+    },
+    image: "/images/college-beraca.jpg",
+    date: "2026-12",
+    tags: ["Python", "Flask", "PostgreSQL", "Tailwind CSS", "Vercel"],
+    liveUrl: "https://college-beraca.vercel.app",
+    repoUrl: "",
+  },
   {
     id: "dinnas-sweets",
     title: "Dinna's Sweets",
@@ -136,6 +181,23 @@ export const projects = [
 // Roles and activities that aren't standalone coding projects — jobs,
 // volunteer work, and notable appearances. Shown as a timeline.
 export const experience = [
+  {
+    id: "nextgen-coders",
+    role: {
+      en: "General Coordinator & Social Media Lead",
+      fr: "Responsable de la coordination générale & des réseaux sociaux",
+      ht: "Responsab Koòdinasyon jeneral & Rezo sosyal",
+    },
+    org: "NextGen Coders — USFAH Campus Nord",
+    dateLabel: "2026 – Present",
+    description: {
+      en: "NextGen Coders is a student initiative led by computer science students at USFAH, Campus Nord, to promote hands-on learning, knowledge sharing, collaboration, and the discovery of new technologies. About every two months we organize an activity for the faculty: practical training and technical workshops, talks with advanced students and professionals, student project presentations, coding challenges and tech quizzes, and introductions to useful tools and languages. I coordinate the group's activities and run its social media.",
+      fr: "NextGen Coders est une initiative étudiante portée par des étudiants en informatique de l'USFAH, Campus Nord, pour favoriser l'apprentissage pratique, le partage de connaissances, la collaboration et la découverte de nouvelles technologies. Environ tous les deux mois, nous organisons une activité au bénéfice de la faculté : formations pratiques et ateliers techniques, conférences avec des étudiants avancés et des professionnels, présentations de projets étudiants, défis de programmation et quiz techniques, et initiations à des outils et langages utiles. J'assure la coordination générale des activités et la gestion des réseaux sociaux.",
+      ht: "NextGen Coders se yon inisyativ etidyan enfòmatik USFAH, Campus Nord, mennen pou ankouraje aprantisaj pratik, pataj konesans, kolaborasyon ak dekouvèt nouvo teknoloji. Apeprè chak de mwa, nou òganize yon aktivite pou fakilte a: fòmasyon pratik ak atelye teknik, konferans ak etidyan avanse ak pwofesyonèl, prezantasyon pwojè etidyan, defi pwogramasyon ak quiz teknik, ak inisyasyon sou zouti ak langaj itil. Mwen responsab koòdinasyon jeneral aktivite yo ak jesyon rezo sosyal yo.",
+    },
+    image: "",
+    tags: ["Leadership", "Coordination", "Social Media", "Community"],
+  },
   {
     id: "inae-teacher",
     role: {

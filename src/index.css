@@ -106,9 +106,12 @@
   --color-accent-2: #b45309;
 }
 
+/* The page colour lives on <html>, not <body>: a body background paints over
+   the fixed -z layers (animated blobs, particle canvas) and hides them. */
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  background: var(--color-bg);
 }
 
 :root[data-theme="light"] {
@@ -128,7 +131,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-bg);
+  background: transparent;
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -139,40 +142,103 @@ body {
   color: var(--color-on-accent);
 }
 
-/* Cards. In @layer base so Tailwind position utilities (fixed/absolute)
-   on the same element still win over `position: relative`. */
+/* Liquid glass cards: translucent, blurred and saturated backdrop, a bright
+   rim along the top edge, and a soft specular sheen. In @layer base so
+   Tailwind position utilities (fixed/absolute) on the same element still win
+   over `position: relative`. */
 @layer base {
+  :root {
+    --glass-tint: rgba(255, 255, 255, 0.05);
+    --glass-tint-strong: rgba(255, 255, 255, 0.12);
+    --glass-rim: rgba(255, 255, 255, 0.18);
+    --glass-highlight: rgba(255, 255, 255, 0.22);
+    --glass-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.45);
+  }
+
+  :root[data-theme="light"] {
+    --glass-tint: rgba(255, 255, 255, 0.55);
+    --glass-tint-strong: rgba(255, 255, 255, 0.72);
+    --glass-rim: rgba(255, 255, 255, 0.85);
+    --glass-highlight: rgba(255, 255, 255, 0.95);
+    --glass-shadow: 0 8px 32px -10px rgba(28, 25, 23, 0.18);
+  }
+
   .glass {
     position: relative;
-    background: color-mix(in oklab, var(--color-surface) 92%, transparent);
-    border: 1px solid var(--color-border);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    isolation: isolate;
+    background:
+      linear-gradient(
+        135deg,
+        var(--glass-tint-strong) 0%,
+        var(--glass-tint) 45%,
+        color-mix(in oklab, var(--color-accent) 6%, transparent) 100%
+      );
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    border: 1px solid var(--glass-rim);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+      var(--glass-shadow);
+  }
+
+  /* Specular sheen across the top of the card. */
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 60% at 20% 0%,
+      var(--glass-highlight),
+      transparent 55%
+    );
+    opacity: 0.35;
   }
 
   header.glass {
-    background: color-mix(in oklab, var(--color-bg) 85%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
     border-width: 0 0 1px;
-    box-shadow: none;
+    border-radius: 0;
+    box-shadow:
+      inset 0 -1px 0 var(--glass-rim),
+      0 4px 24px -12px rgba(0, 0, 0, 0.35);
   }
 
-  :root[data-theme="light"] .glass {
-    box-shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+  header.glass::before {
+    display: none;
   }
 
   .glass-hover {
     transition:
-      transform 0.25s ease,
-      box-shadow 0.25s ease,
-      border-color 0.25s ease;
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s ease,
+      border-color 0.35s ease;
+  }
+
+  .glass-hover::before {
+    transition: opacity 0.35s ease;
   }
 
   @media (hover: hover) {
     .glass-hover:hover {
-      transform: translateY(-2px);
-      border-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-border));
-      box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-accent) 35%, transparent);
+      transform: translateY(-3px);
+      border-color: color-mix(in oklab, var(--color-accent) 45%, var(--glass-rim));
+      box-shadow:
+        inset 0 1px 0 var(--glass-highlight),
+        0 16px 40px -14px color-mix(in oklab, var(--color-accent) 45%, transparent);
+    }
+
+    .glass-hover:hover::before {
+      opacity: 0.6;
+    }
+  }
+
+  /* Browsers without backdrop-filter get a solid card so text stays legible. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: var(--color-surface);
     }
   }
 }
