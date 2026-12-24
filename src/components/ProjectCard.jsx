@@ -1,9 +1,12 @@
-import { motion } from "framer-motion";
+import { FiArrowUpRight } from "react-icons/fi";
 import { useLanguage } from "../context/LanguageContext";
+import Reveal from "./ui/Reveal";
+
+const MAX_TAGS = 4;
 
 function formatDate(date, language) {
   if (!date) return null;
-  const [year, month] = date.split("-").map(Number);
+  const [year, month] = String(date).split("-").map(Number);
   if (!year) return date;
   if (!month) return String(year);
   return new Date(year, month - 1).toLocaleDateString(language, {
@@ -12,87 +15,90 @@ function formatDate(date, language) {
   });
 }
 
-export default function ProjectCard({ project, index }) {
-  const { title, description, image, date, dateLabel, tags, liveUrl, repoUrl } =
-    project;
+function ProjectLink({ href, children }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="group/link inline-flex items-center gap-1 text-sm font-medium text-text"
+    >
+      <span className="link">{children}</span>
+      <FiArrowUpRight
+        size={14}
+        aria-hidden
+        className="text-subtle transition-transform duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:text-text"
+      />
+    </a>
+  );
+}
+
+export default function ProjectCard({ project, index = 0 }) {
   const { t, pick, language } = useLanguage();
+  const { title, image, date, dateLabel, tags = [], liveUrl, repoUrl, caseStudyUrl } = project;
+  const summary = pick(project.impact) || pick(project.description);
+  const meta = dateLabel || formatDate(date, language);
+  const shownTags = (tags || []).slice(0, MAX_TAGS);
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="glass glass-hover group rounded-xl overflow-hidden"
-    >
-      <div className="aspect-video bg-bg overflow-hidden">
+    <Reveal as="article" delay={(index % 2) * 80} className="card card-interactive group flex flex-col overflow-hidden">
+      <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface-2">
         {image ? (
           <img
             src={image}
-            alt={title}
+            alt=""
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            width={1600}
+            height={1000}
+            className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.025]"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted text-sm">
-            {t.project.imageComingSoon}
+          <div className="flex h-full w-full items-center justify-center">
+            <span className="eyebrow">{t.project.imageComingSoon}</span>
           </div>
         )}
       </div>
 
-      <div className="p-5 text-left">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-lg font-semibold leading-snug text-text">{title}</h3>
-          {(dateLabel || date) && (
-            <span className="text-xs text-muted whitespace-nowrap">
-              {dateLabel || formatDate(date, language)}
-            </span>
-          )}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="text-lg font-semibold tracking-tight text-text">
+            {liveUrl ? (
+              <a href={liveUrl} target="_blank" rel="noreferrer" className="after:absolute after:inset-0 after:content-['']">
+                {title}
+              </a>
+            ) : (
+              title
+            )}
+          </h3>
+          {meta && <span className="eyebrow shrink-0">{meta}</span>}
         </div>
 
-        <p className="mt-2 text-sm text-muted leading-relaxed">
-          {pick(description)}
-        </p>
-
-        {tags?.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="badge badge-sm badge-outline border-border text-muted"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
+        {summary && (
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted line-clamp-2">{summary}</p>
         )}
 
-        {(liveUrl || repoUrl) && (
-          <div className="mt-3 -ml-3 flex flex-wrap gap-1">
-            {liveUrl && (
-              <a
-                href={liveUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-ghost text-accent"
-              >
-                {t.project.live}
-              </a>
-            )}
-            {repoUrl && (
-              <a
-                href={repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-ghost text-accent"
-              >
-                {t.project.code}
-              </a>
-            )}
-          </div>
-        )}
+        <div className="mt-auto pt-5">
+          {shownTags.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5">
+              {shownTags.map((tag) => (
+                <li key={tag} className="tag">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {(liveUrl || caseStudyUrl || repoUrl) && (
+            // Sits above the stretched title link so each link stays clickable.
+            <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
+              {liveUrl && <ProjectLink href={liveUrl}>{t.project.live}</ProjectLink>}
+              {caseStudyUrl && <ProjectLink href={caseStudyUrl}>{t.project.caseStudy}</ProjectLink>}
+              {repoUrl && <ProjectLink href={repoUrl}>{t.project.code}</ProjectLink>}
+            </div>
+          )}
+        </div>
       </div>
-    </motion.article>
+    </Reveal>
   );
 }

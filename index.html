@@ -4,19 +4,32 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0d1117" />
-    <title>Roodkenley Terveus — Portfolio</title>
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Roodkenley Terveus — Full-stack web engineer, Cap-Haïtien</title>
     <meta
       name="description"
-      content="Roodkenley Terveus — Computer Science student portfolio: projects, about, and contact."
+      content="Roodkenley Terveus builds websites and web apps for schools and small businesses: online report cards, order dashboards, and trilingual sites in English, French, and Haitian Creole."
     />
+    <link rel="canonical" href="https://roodkenleyterveus.site/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Roodkenley Terveus — Portfolio" />
-    <meta property="og:description" content="Software engineer, English teacher, and interpreter based in Cap-Haïtien, Haiti." />
-    <meta property="og:url" content="https://roodkenleyportfolio.netlify.app/" />
-    <meta property="og:image" content="https://roodkenleyportfolio.netlify.app/images/avatar.jpg" />
+    <meta property="og:site_name" content="Roodkenley Terveus" />
+    <meta property="og:title" content="Roodkenley Terveus — Full-stack web engineer" />
+    <meta property="og:description" content="Websites and web apps that help schools and small businesses run online." />
+    <meta property="og:url" content="https://roodkenleyterveus.site/" />
+    <meta property="og:image" content="https://roodkenleyterveus.site/images/avatar.jpg" />
     <meta name="twitter:card" content="summary" />
-    <link rel="canonical" href="https://roodkenleyportfolio.netlify.app/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Roodkenley Terveus",
+        "jobTitle": "Software Engineer",
+        "url": "https://roodkenleyterveus.site/",
+        "image": "https://roodkenleyterveus.site/images/avatar.jpg",
+        "address": { "@type": "PostalAddress", "addressLocality": "Cap-Haïtien", "addressCountry": "HT" },
+        "sameAs": ["https://github.com/roodterveus-dev", "https://www.linkedin.com/in/roodkenley-terveus-43681b2ba"]
+      }
+    </script>
     <script>
       // Apply the saved theme before first paint to avoid a dark/light flash.
       (function () {
@@ -25,9 +38,22 @@
         if (theme !== "light" && theme !== "dark") {
           theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
-        document.documentElement.setAttribute("data-theme", theme);
+        var html = document.documentElement;
+        html.setAttribute("data-theme", theme);
+        // Scroll-reveal styles only apply once JS is known to run.
+        html.classList.add("js");
+        // If the app never boots (blocked or failed script), show everything.
+        setTimeout(function () {
+          if (!window.__APP_READY__) html.classList.remove("js");
+        }, 4000);
+        // /admin is served the prerendered portfolio; hide it until the admin
+        // app replaces it.
+        if (/^\/admin(\/|$)/.test(location.pathname)) html.classList.add("admin-route");
       })();
     </script>
+    <style>
+      html.admin-route #root > .site { display: none; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

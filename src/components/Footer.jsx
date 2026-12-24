@@ -1,58 +1,24 @@
-import {
-  FaGithub,
-  FaLinkedin,
-  FaTwitter,
-  FaEnvelope,
-  FaWhatsapp,
-  FaInstagram,
-  FaFacebook,
-  FaTiktok,
-  FaYoutube,
-} from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
+import { FiArrowUp } from "react-icons/fi";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { useLanguage } from "../context/LanguageContext";
-
-const icons = {
-  github: FaGithub,
-  linkedin: FaLinkedin,
-  twitter: FaTwitter,
-  x: FaXTwitter,
-  email: FaEnvelope,
-  whatsapp: FaWhatsapp,
-  instagram: FaInstagram,
-  facebook: FaFacebook,
-  tiktok: FaTiktok,
-  youtube: FaYoutube,
-};
+import SocialLinks from "./ui/SocialLinks";
 
 export default function Footer() {
   const { profile, socials } = usePortfolioData();
   const { t } = useLanguage();
 
   return (
-    <footer className="px-6 py-10 border-t border-border">
-      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="text-sm text-muted">
-          © {new Date().getFullYear()} {profile.name}. {t.footer.rights}
+    <footer className="border-t border-border">
+      <div className="container-site flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+        <p className="eyebrow normal-case tracking-normal">
+          © <span suppressHydrationWarning>{new Date().getFullYear()}</span> {profile.name}. {t.footer.rights}
         </p>
-
-        <div className="flex items-center gap-1">
-          {socials.filter((s) => s.url).map((social, i) => {
-            const Icon = icons[social.icon];
-            return (
-              <a
-                key={`${social.url}-${i}`}
-                href={social.url}
-                target={social.icon === "email" ? undefined : "_blank"}
-                rel="noreferrer"
-                aria-label={social.name}
-                className="btn btn-ghost btn-circle text-muted hover:text-accent"
-              >
-                {Icon ? <Icon size={18} /> : social.name}
-              </a>
-            );
-          })}
+        <div className="flex items-center justify-between gap-4 sm:justify-end">
+          <SocialLinks socials={socials} className="-ml-3 sm:ml-0" />
+          <a href="#top" className="button button-ghost gap-1.5 font-mono text-xs uppercase tracking-wide">
+            {t.footer.backToTop}
+            <FiArrowUp size={13} aria-hidden />
+          </a>
         </div>
       </div>
     </footer>

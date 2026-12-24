@@ -1,141 +1,72 @@
-import { motion } from "framer-motion";
+import { FiArrowDown, FiArrowRight } from "react-icons/fi";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { useLanguage } from "../context/LanguageContext";
 
+// Above the fold on every screen: one label, one headline, one paragraph,
+// two actions. Entrance motion is CSS-only so it runs from the static HTML.
 export default function Hero() {
-  const { profile, currentWork } = usePortfolioData();
+  const { profile } = usePortfolioData();
   const { t, pick } = useLanguage();
 
   return (
     <section
       id="top"
-      className="min-h-screen flex items-center px-6 pt-24 pb-12 relative overflow-hidden"
+      aria-labelledby="hero-title"
+      className="relative flex min-h-[100svh] flex-col pt-16"
     >
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_20%,color-mix(in_oklab,var(--color-accent)_15%,transparent),transparent_60%)]"
-      />
+      <div className="container-site flex flex-1 flex-col justify-center py-12 md:py-20">
+        <p className="rise eyebrow flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="inline-flex items-center gap-2 text-text">
+            <span className="relative flex h-2 w-2" aria-hidden>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 [animation-duration:2.4s]" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+            </span>
+            {t.hero.available}
+          </span>
+          <span className="hidden sm:inline opacity-40" aria-hidden>—</span>
+          <span>
+            {pick(profile.role)} · {profile.location}
+          </span>
+        </p>
 
-      <div className="max-w-5xl mx-auto w-full grid md:grid-cols-2 items-center gap-12">
-        <div className="text-center md:text-left order-2 md:order-1">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="font-display text-4xl sm:text-6xl font-bold tracking-tight text-text"
-          >
-            {profile.name}
-          </motion.h1>
+        <h1
+          id="hero-title"
+          className="rise mt-6 max-w-[22ch] text-[clamp(2.25rem,5.6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-text text-balance [animation-delay:80ms]"
+        >
+          {pick(profile.headline)}
+        </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-3 text-lg text-accent font-medium"
-          >
-            {pick(profile.role)}
-          </motion.p>
+        <p className="rise mt-6 max-w-[62ch] text-base sm:text-lg leading-relaxed text-muted text-pretty [animation-delay:160ms]">
+          {pick(profile.subheadline)}
+        </p>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="mt-5 max-w-xl mx-auto md:mx-0 text-muted"
-          >
-            {pick(profile.tagline)}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-3"
-          >
-            <a
-              href="#projects"
-              className="btn btn-primary rounded-full px-6"
-            >
-              {t.hero.viewProjects}
-            </a>
-            <a
-              href="#contact"
-              className="btn btn-outline rounded-full px-6 border-border text-text hover:border-accent hover:bg-transparent hover:text-accent"
-            >
-              {t.hero.getInTouch}
-            </a>
-          </motion.div>
-
-          {currentWork?.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="mt-10 max-w-xl mx-auto md:mx-0 text-left"
-            >
-              <p className="flex items-center justify-center md:justify-start gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                <span className="relative flex h-2.5 w-2.5" aria-hidden>
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75 animate-ping" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
-                </span>
-                {t.hero.currentlyWorking}
-              </p>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                {currentWork.map((item) => {
-                  const body = (
-                    <>
-                      <span className="block font-display font-semibold text-text">
-                        {item.title}
-                      </span>
-                      {item.role && (
-                        <span className="mt-0.5 block text-xs font-medium text-accent">
-                          {pick(item.role)}
-                        </span>
-                      )}
-                      <span className="mt-1 block text-sm text-muted leading-snug">
-                        {pick(item.description)}
-                      </span>
-                    </>
-                  );
-                  return (
-                    <li key={item.id}>
-                      {item.url ? (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="glass glass-hover block h-full rounded-xl p-4"
-                        >
-                          {body}
-                        </a>
-                      ) : (
-                        <div className="glass block h-full rounded-xl p-4">{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </motion.div>
-          )}
-        </div>
-
-        {profile.avatar && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.85 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            className="order-1 md:order-2 flex justify-center md:justify-end"
-          >
-            <img
-              src={profile.avatar}
-              alt={profile.name}
-              width={384}
-              height={384}
-              fetchPriority="high"
-              onError={(e) => (e.currentTarget.style.display = "none")}
-              className="w-56 h-56 sm:w-72 sm:h-72 md:w-96 md:h-96 rounded-full object-cover ring-4 ring-accent/25 ring-offset-4 ring-offset-bg"
+        <div className="rise mt-9 flex flex-col gap-3 sm:flex-row sm:items-center [animation-delay:240ms]">
+          <a href="#contact" className="button button-primary group">
+            {t.hero.primaryCta}
+            <FiArrowRight
+              size={16}
+              aria-hidden
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
             />
-          </motion.div>
-        )}
+          </a>
+          <a href="#work" className="button button-secondary">
+            {t.hero.secondaryCta}
+          </a>
+        </div>
+      </div>
+
+      <div className="container-site">
+        <div className="flex items-center justify-between border-t border-border py-5">
+          <span className="eyebrow">{profile.name}</span>
+          <a
+            href="#work"
+            aria-label={t.hero.secondaryCta}
+            className="eyebrow inline-flex items-center gap-2 transition-colors hover:text-text"
+          >
+            <span className="hidden sm:inline">{t.nav.work}</span>
+            <FiArrowDown size={14} aria-hidden />
+          </a>
+        </div>
       </div>
     </section>
   );

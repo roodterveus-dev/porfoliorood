@@ -1,77 +1,45 @@
-import { motion } from "framer-motion";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { useLanguage } from "../context/LanguageContext";
+import SectionHeader from "./ui/SectionHeader";
+import Reveal from "./ui/Reveal";
 
+// A scannable ledger: date in a mono column, role and organisation beside it.
 export default function Experience() {
   const { experience } = usePortfolioData();
   const { t, pick } = useLanguage();
 
   return (
-    <section id="experience" className="px-6 py-24 max-w-3xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.5 }}
-        className="flex items-center gap-3 mb-10"
-      >
-        <span className="w-8 h-0.5 rounded-full bg-accent" aria-hidden />
-        <h2 className="font-display text-3xl font-bold tracking-tight text-text">{t.headings.experience}</h2>
-      </motion.div>
+    <section id="experience" aria-labelledby="experience-title" className="section">
+      <div className="container-site">
+        <SectionHeader id="experience-title" index="03" label={t.nav.experience} title={t.headings.experience} />
 
-      <div className="space-y-10">
-        {experience.map((item, i) => (
-          <motion.div
-            key={item.id}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, delay: i * 0.08 }}
-            className="glass glass-hover flex flex-col sm:flex-row gap-5 text-left rounded-xl p-4"
-          >
-            <div className="sm:w-40 shrink-0 aspect-video sm:aspect-square rounded-lg overflow-hidden bg-surface border border-border">
-              {item.image ? (
-                <img
-                  src={item.image}
-                  alt={pick(item.role)}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted text-xs">
-                  {t.project.imageComingSoon}
-                </div>
-              )}
-            </div>
-
-            <div className="flex-1">
-              <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h3 className="font-display font-semibold text-text">{pick(item.role)}</h3>
-                <span className="text-xs text-muted whitespace-nowrap">
-                  {item.dateLabel}
-                </span>
+        <ol className="border-t border-border">
+          {experience.map((item) => (
+            <Reveal
+              as="li"
+              key={item.id}
+              className="grid gap-2 border-b border-border py-7 md:grid-cols-12 md:gap-8 md:py-9"
+            >
+              <p className="eyebrow md:col-span-3 md:pt-1">{item.dateLabel}</p>
+              <div className="md:col-span-9">
+                <h3 className="text-lg font-semibold tracking-tight text-text">{pick(item.role)}</h3>
+                <p className="mt-0.5 text-[0.9375rem] text-accent">{item.org}</p>
+                <p className="mt-3 max-w-[68ch] leading-relaxed text-muted text-pretty">
+                  {pick(item.description)}
+                </p>
+                {item.tags?.length > 0 && (
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {item.tags.map((tag) => (
+                      <li key={tag} className="tag">
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              <p className="text-sm text-accent mt-0.5">{item.org}</p>
-              <p className="mt-2 text-sm text-muted leading-relaxed">
-                {pick(item.description)}
-              </p>
-
-              {item.tags?.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {item.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="badge badge-sm badge-outline border-border text-muted"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </motion.div>
-        ))}
+            </Reveal>
+          ))}
+        </ol>
       </div>
     </section>
   );

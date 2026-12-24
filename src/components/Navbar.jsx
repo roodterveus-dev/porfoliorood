@@ -1,39 +1,23 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { FiMenu, FiX } from "react-icons/fi";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 
-const sectionIds = ["top", "about", "projects", "experience", "gallery", "contact"];
+const SECTION_IDS = ["work", "about", "experience", "gallery", "contact"];
 
 export default function Navbar() {
   const { profile } = usePortfolioData();
+  const { t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [active, setActive] = useState("top");
-  const { t } = useLanguage();
+  const [active, setActive] = useState(null);
 
-  const links = [
-    { label: t.nav.about, href: "#about", id: "about" },
-    { label: t.nav.projects, href: "#projects", id: "projects" },
-    { label: t.nav.experience, href: "#experience", id: "experience" },
-    { label: t.nav.gallery, href: "#gallery", id: "gallery" },
-    { label: t.nav.contact, href: "#contact", id: "contact" },
-  ];
-
-  // Closing the menu cancels the browser's own anchor scroll on phones (the
-  // hash changes but the page stays put), so scroll explicitly.
-  const goTo = (e, id) => {
-    e.preventDefault();
-    setMenuOpen(false);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-      history.replaceState(null, "", `#${id}`);
-    });
-  };
+  const links = SECTION_IDS.filter((id) => id !== "contact").map((id) => ({
+    id,
+    label: t.nav[id],
+  }));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -42,109 +26,134 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Highlight the section in the middle of the viewport.
   useEffect(() => {
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
       },
-      { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
+      { rootMargin: "-45% 0px -50% 0px" }
     );
-
-    sections.forEach((el) => observer.observe(el));
+    SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
     return () => observer.disconnect();
   }, []);
 
+  // Lock page scroll and close on Escape while the mobile menu is open.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
+  // Closing the menu cancels the browser's own anchor scroll on phones, so
+  // scroll explicitly once the overlay is gone.
+  const goTo = (e, id) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView();
+      history.replaceState(null, "", `#${id}`);
+    });
+  };
+
   return (
-    <motion.header
-      initial={{ y: -40, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
-        scrolled || menuOpen ? "glass" : ""
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 border-b ${
+        scrolled || menuOpen
+          ? "bg-bg/85 backdrop-blur-md border-border"
+          : "bg-transparent border-transparent"
       }`}
     >
-      <nav className="max-w-5xl mx-auto flex items-center justify-between px-6 py-4">
-        <a href="#top" className="font-display text-lg font-bold tracking-tight text-text">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 button button-primary"
+      >
+        {t.nav.skip}
+      </a>
+
+      <nav className="container-site flex h-16 items-center justify-between gap-6">
+        <a
+          href="#top"
+          className="text-[0.9375rem] font-semibold tracking-tight text-text"
+        >
           {profile.name}
         </a>
-        <div className="flex items-center gap-6">
-          <ul className="hidden lg:flex items-center gap-8 text-sm text-muted">
-            {links.map((link) => (
-              <li key={link.href} className="relative">
+
+        <ul className="hidden md:flex items-center gap-1 text-sm">
+          {links.map((link) => (
+            <li key={link.id}>
+              <a
+                href={`#${link.id}`}
+                aria-current={active === link.id ? "true" : undefined}
+                className={`rounded-md px-3 py-2 transition-colors ${
+                  active === link.id ? "text-text" : "text-muted hover:text-text"
+                }`}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div className="hidden md:flex items-center gap-1">
+          <LanguageSwitcher />
+          <ThemeToggle />
+          <a href="#contact" className="button button-primary ml-2 h-9 px-4 text-sm">
+            {t.nav.contact}
+          </a>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label={t.nav.menu}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          className="md:hidden button button-ghost icon-button -mr-2 text-text"
+        >
+          {menuOpen ? <FiX size={20} aria-hidden /> : <FiMenu size={20} aria-hidden />}
+        </button>
+      </nav>
+
+      <div
+        id="mobile-menu"
+        hidden={!menuOpen}
+        className="md:hidden h-[calc(100svh-4rem)] overflow-y-auto border-t border-border bg-bg"
+      >
+        <div className="container-site flex flex-col py-4">
+          <ul className="flex flex-col">
+            {[...links, { id: "contact", label: t.nav.contact }].map((link) => (
+              <li key={link.id} className="border-b border-border">
                 <a
-                  href={link.href}
-                  className={`transition-colors ${
-                    active === link.id ? "text-text" : "hover:text-text"
-                  }`}
+                  href={`#${link.id}`}
+                  onClick={(e) => goTo(e, link.id)}
+                  className="flex items-center justify-between py-4 text-2xl font-medium tracking-tight text-text"
                 >
                   {link.label}
+                  {active === link.id && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
+                  )}
                 </a>
-                <motion.div
-                  initial={false}
-                  animate={{ opacity: active === link.id ? 1 : 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full bg-accent"
-                />
               </li>
             ))}
           </ul>
-          <div className="hidden lg:flex items-center gap-3">
-            <LanguageSwitcher />
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <LanguageSwitcher inline />
             <ThemeToggle />
           </div>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-            className="lg:hidden btn btn-ghost btn-circle text-text"
-          >
-            {menuOpen ? <FiX size={20} /> : <FiMenu size={20} />}
-          </button>
         </div>
-      </nav>
-
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, overflow: "hidden" }}
-            animate={{
-              opacity: 1,
-              height: "auto",
-              // Let the language dropdown extend past the menu once open.
-              transitionEnd: { overflow: "visible" },
-            }}
-            exit={{ opacity: 0, height: 0, overflow: "hidden" }}
-            transition={{ duration: 0.2 }}
-            className="lg:hidden border-t border-border"
-          >
-            <ul className="px-6 py-2 flex flex-col divide-y divide-border">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => goTo(e, link.id)}
-                    className={`block py-3 text-base ${active === link.id ? "text-accent font-medium" : "text-text"}`}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="px-6 pb-4 flex flex-wrap items-center gap-3">
-              <LanguageSwitcher inline />
-              <ThemeToggle />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+      </div>
+    </header>
   );
 }

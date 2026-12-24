@@ -1,11 +1,10 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
 
-/* daisyUI supplies the component styles (btn, badge, input, …). Its two
-   themes are named "dark" and "light" so they follow the same data-theme
-   attribute the theme toggle already sets. daisyUI's own `glass` is excluded
-   because this site already uses that class name for its cards. */
+/* daisyUI is kept for the admin dashboard only; the public site uses the
+   small component layer at the bottom of this file. Its `glass` is excluded
+   because the admin uses that class name for its own panels. */
 @plugin "daisyui" {
   themes: false;
   logs: false;
@@ -17,21 +16,21 @@
   default: true;
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #0d1117;
-  --color-base-200: #151b23;
-  --color-base-300: #232b36;
-  --color-base-content: #e6edf3;
-  --color-primary: #34d399;
+  --color-base-100: #0a0a0a;
+  --color-base-200: #111111;
+  --color-base-300: #262626;
+  --color-base-content: #fafafa;
+  --color-primary: #10b981;
   --color-primary-content: #04291b;
-  --color-secondary: #fbbf24;
-  --color-secondary-content: #2b1a00;
-  --color-accent: #34d399;
+  --color-secondary: #10b981;
+  --color-secondary-content: #04291b;
+  --color-accent: #10b981;
   --color-accent-content: #04291b;
-  --color-neutral: #232b36;
-  --color-neutral-content: #e6edf3;
+  --color-neutral: #262626;
+  --color-neutral-content: #fafafa;
   --color-info: #38bdf8;
   --color-info-content: #04212f;
-  --color-success: #34d399;
+  --color-success: #10b981;
   --color-success-content: #04291b;
   --color-warning: #fbbf24;
   --color-warning-content: #2b1a00;
@@ -50,13 +49,13 @@
 @plugin "daisyui/theme" {
   name: "light";
   color-scheme: light;
-  --color-base-100: #faf8f3;
+  --color-base-100: #fafafa;
   --color-base-200: #ffffff;
-  --color-base-300: #e7e2d8;
-  --color-base-content: #1c1917;
+  --color-base-300: #e5e5e5;
+  --color-base-content: #0a0a0a;
   --color-primary: #047857;
   --color-primary-content: #ffffff;
-  --color-secondary: #b45309;
+  --color-secondary: #047857;
   --color-secondary-content: #ffffff;
   --color-accent: #047857;
   --color-accent-content: #ffffff;
@@ -82,34 +81,45 @@
 
 @theme {
   --font-sans: "Inter Variable", system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
-  --font-mono: ui-monospace, Consolas, monospace;
+  --font-display: var(--font-sans);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-  --color-bg: #0d1117;
-  --color-surface: #151b23;
-  --color-border: #232b36;
-  --color-text: #e6edf3;
-  --color-muted: #8b96a5;
-  --color-accent: #34d399;
-  --color-on-accent: #04291b;
-  --color-accent-2: #fbbf24;
+  /* Neutral, high-contrast palette with one restrained accent. */
+  --color-bg: #0a0a0a;
+  --color-surface: #111111;
+  --color-surface-2: #171717;
+  --color-border: rgb(255 255 255 / 0.09);
+  --color-border-strong: rgb(255 255 255 / 0.18);
+  --color-text: #fafafa;
+  --color-muted: #a3a3a3;
+  --color-subtle: #737373;
+  --color-accent: #10b981;
+  --color-on-accent: #022c1e;
+  /* Admin still references accent-2; it is the same accent now. */
+  --color-accent-2: var(--color-accent);
+
+  --radius-card: 0.875rem;
+  --radius-control: 0.625rem;
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root[data-theme="light"] {
-  --color-bg: #faf8f3;
+  --color-bg: #fafafa;
   --color-surface: #ffffff;
-  --color-border: #e7e2d8;
-  --color-text: #1c1917;
-  --color-muted: #6b645a;
+  --color-surface-2: #f4f4f5;
+  --color-border: rgb(10 10 10 / 0.09);
+  --color-border-strong: rgb(10 10 10 / 0.2);
+  --color-text: #0a0a0a;
+  --color-muted: #525252;
+  --color-subtle: #737373;
   --color-accent: #047857;
   --color-on-accent: #ffffff;
-  --color-accent-2: #b45309;
 }
 
-/* The page colour lives on <html>, not <body>: a body background paints over
-   the fixed -z layers (animated blobs, particle canvas) and hides them. */
+/* The page colour sits on <html> so nothing can paint over fixed layers. */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
   color-scheme: dark;
   background: var(--color-bg);
 }
@@ -118,23 +128,15 @@ html {
   color-scheme: light;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 body {
   margin: 0;
   background: transparent;
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01", "ss03";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
@@ -142,103 +144,239 @@ body {
   color: var(--color-on-accent);
 }
 
-/* Liquid glass cards: translucent, blurred and saturated backdrop, a bright
-   rim along the top edge, and a soft specular sheen. In @layer base so
-   Tailwind position utilities (fixed/absolute) on the same element still win
-   over `position: relative`. */
-@layer base {
-  :root {
-    --glass-tint: rgba(255, 255, 255, 0.05);
-    --glass-tint-strong: rgba(255, 255, 255, 0.12);
-    --glass-rim: rgba(255, 255, 255, 0.18);
-    --glass-highlight: rgba(255, 255, 255, 0.22);
-    --glass-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.45);
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Component layer for the public site. Kept in @layer components so Tailwind
+   utilities on the same element still win.
+   ------------------------------------------------------------------------- */
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .container-site {
+      padding-inline: 2rem;
+    }
   }
 
-  :root[data-theme="light"] {
-    --glass-tint: rgba(255, 255, 255, 0.55);
-    --glass-tint-strong: rgba(255, 255, 255, 0.72);
-    --glass-rim: rgba(255, 255, 255, 0.85);
-    --glass-highlight: rgba(255, 255, 255, 0.95);
-    --glass-shadow: 0 8px 32px -10px rgba(28, 25, 23, 0.18);
+  .section {
+    padding-block: 5.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+  @media (min-width: 768px) {
+    .section {
+      padding-block: 8rem;
+    }
   }
 
+  /* Mono label used for eyebrows, tags, dates and meta. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-subtle);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.5rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.01em;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .card {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      transform 0.3s var(--ease-out-soft);
+  }
+  @media (hover: hover) {
+    .card-interactive:hover {
+      border-color: var(--color-border-strong);
+    }
+  }
+
+  /* Buttons */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      transform 0.15s ease;
+  }
+  .button:active {
+    transform: translateY(1px);
+  }
+  .button-primary {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  @media (hover: hover) {
+    .button-primary:hover {
+      background: color-mix(in oklab, var(--color-text) 86%, var(--color-bg));
+    }
+  }
+  .button-secondary {
+    background: transparent;
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+  @media (hover: hover) {
+    .button-secondary:hover {
+      background: var(--color-surface-2);
+    }
+  }
+  .button-ghost {
+    height: 2.5rem;
+    padding-inline: 0.75rem;
+    color: var(--color-muted);
+  }
+  @media (hover: hover) {
+    .button-ghost:hover {
+      color: var(--color-text);
+      background: var(--color-surface-2);
+    }
+  }
+  .icon-button {
+    width: 2.5rem;
+    padding-inline: 0;
+  }
+
+  /* Text link with an animated underline. */
+  .link {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 0.15s ease, color 0.15s ease;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  .field {
+    width: 100%;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    padding: 0.75rem 0.875rem;
+    font-size: 1rem;
+    color: var(--color-text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field::placeholder {
+    color: var(--color-subtle);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  }
+  .field[aria-invalid="true"] {
+    border-color: #ef4444;
+  }
+
+  /* Admin panels (kept from the previous design). */
   .glass {
     position: relative;
-    isolation: isolate;
-    background:
-      linear-gradient(
-        135deg,
-        var(--glass-tint-strong) 0%,
-        var(--glass-tint) 45%,
-        color-mix(in oklab, var(--color-accent) 6%, transparent) 100%
-      );
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    backdrop-filter: blur(20px) saturate(170%);
-    border: 1px solid var(--glass-rim);
-    box-shadow:
-      inset 0 1px 0 var(--glass-highlight),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-      var(--glass-shadow);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
   }
-
-  /* Specular sheen across the top of the card. */
-  .glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    background: radial-gradient(
-      120% 60% at 20% 0%,
-      var(--glass-highlight),
-      transparent 55%
-    );
-    opacity: 0.35;
-  }
-
   header.glass {
+    background: color-mix(in oklab, var(--color-bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     border-width: 0 0 1px;
-    border-radius: 0;
-    box-shadow:
-      inset 0 -1px 0 var(--glass-rim),
-      0 4px 24px -12px rgba(0, 0, 0, 0.35);
   }
+}
 
-  header.glass::before {
-    display: none;
+/* ---------------------------------------------------------------------------
+   Motion. Hero content fades in with CSS so it works straight from the
+   prerendered HTML. Below-the-fold blocks use [data-reveal]; they are only
+   hidden once JS has marked <html class="js">, so no-JS visitors and crawlers
+   always see everything.
+   ------------------------------------------------------------------------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-
-  .glass-hover {
-    transition:
-      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-      box-shadow 0.35s ease,
-      border-color 0.35s ease;
+  to {
+    opacity: 1;
+    transform: none;
   }
+}
 
-  .glass-hover::before {
-    transition: opacity 0.35s ease;
-  }
+.rise {
+  animation: rise 0.7s var(--ease-out-soft) both;
+}
 
-  @media (hover: hover) {
-    .glass-hover:hover {
-      transform: translateY(-3px);
-      border-color: color-mix(in oklab, var(--color-accent) 45%, var(--glass-rim));
-      box-shadow:
-        inset 0 1px 0 var(--glass-highlight),
-        0 16px 40px -14px color-mix(in oklab, var(--color-accent) 45%, transparent);
-    }
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s var(--ease-out-soft),
+    transform 0.6s var(--ease-out-soft);
+}
 
-    .glass-hover:hover::before {
-      opacity: 0.6;
-    }
-  }
+.js [data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+}
 
-  /* Browsers without backdrop-filter get a solid card so text stays legible. */
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass {
-      background: var(--color-surface);
-    }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }

@@ -1,28 +1,47 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { FaLinkedin } from "react-icons/fa";
+import { FiArrowRight, FiArrowUpRight } from "react-icons/fi";
 import { usePortfolioData } from "../context/PortfolioDataContext";
 import { useLanguage } from "../context/LanguageContext";
+import SectionHeader from "./ui/SectionHeader";
+import SocialLinks from "./ui/SocialLinks";
+import Reveal from "./ui/Reveal";
 
-// No backend in this project yet, so submitting opens the visitor's email
-// client with the message prefilled. Swap this for a form service (Formspree,
-// EmailJS) or your own API endpoint when you're ready to wire one up.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function Field({ id, label, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-text">
+        {label}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-red-500">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// No backend yet: submitting opens the visitor's email client with the
+// message prefilled. Swap for a form service when one is wired up.
 export default function Contact() {
   const { profile, socials } = usePortfolioData();
-  const linkedin = socials.find((s) => s.icon === "linkedin");
+  const { t } = useLanguage();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState({});
-  const { t } = useLanguage();
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
   const validate = () => {
     const next = {};
     if (!form.name.trim()) next.name = t.contact.errorName;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-      next.email = t.contact.errorEmail;
+    if (!EMAIL_PATTERN.test(form.email)) next.email = t.contact.errorEmail;
     if (!form.message.trim()) next.message = t.contact.errorMessage;
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -31,130 +50,67 @@ export default function Contact() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
-
     const subject = encodeURIComponent(`Portfolio contact from ${form.name}`);
-    const body = encodeURIComponent(
-      `${form.message}\n\n— ${form.name} (${form.email})`
-    );
+    const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
     window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
   };
 
-  const fieldClasses =
-    "w-full bg-bg border-border text-base text-text placeholder:text-muted focus:outline-none focus:border-accent";
+  const fieldProps = (name) => ({
+    id: name,
+    name,
+    value: form[name],
+    onChange: handleChange,
+    "aria-invalid": errors[name] ? "true" : undefined,
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+    className: "field",
+  });
 
   return (
-    <section id="contact" className="px-6 py-24 max-w-xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.5 }}
-        className="flex items-center gap-3 mb-3"
-      >
-        <span className="w-8 h-0.5 rounded-full bg-accent" aria-hidden />
-        <h2 className="font-display text-3xl font-bold tracking-tight text-text">{t.headings.contact}</h2>
-      </motion.div>
-      <motion.p
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.5, delay: 0.05 }}
-        className="text-muted text-left mb-8"
-      >
-        {t.contact.subheading}
-      </motion.p>
+    <section id="contact" aria-labelledby="contact-title" className="section">
+      <div className="container-site">
+        <SectionHeader id="contact-title" index="05" label={t.nav.contact} title={t.headings.contact} />
 
-      <motion.form
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        onSubmit={handleSubmit}
-        noValidate
-        className="glass rounded-xl p-6 space-y-4 text-left"
-      >
-        <div>
-          <label htmlFor="name" className="sr-only">
-            {t.contact.namePlaceholder}
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            placeholder={t.contact.namePlaceholder}
-            value={form.name}
-            onChange={handleChange}
-            className={`input ${fieldClasses}`}
-          />
-          {errors.name && (
-            <p className="mt-1 text-sm text-red-400">{errors.name}</p>
-          )}
+        <div className="grid gap-12 md:grid-cols-12 md:gap-10">
+          <Reveal className="md:col-span-5">
+            <p className="max-w-[40ch] text-lg leading-relaxed text-muted text-pretty">
+              {t.headings.contactIntro}
+            </p>
+
+            <p className="eyebrow mt-10">{t.contact.emailDirect}</p>
+            <a
+              href={`mailto:${profile.email}`}
+              className="group mt-3 inline-flex items-center gap-2 text-xl font-medium tracking-tight text-text sm:text-2xl"
+            >
+              <span className="link break-all">{profile.email}</span>
+              <FiArrowUpRight
+                size={20}
+                aria-hidden
+                className="shrink-0 text-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-text"
+              />
+            </a>
+
+            <SocialLinks socials={socials} className="mt-8 -ml-3" />
+          </Reveal>
+
+          <Reveal as="form" delay={80} onSubmit={handleSubmit} noValidate className="card space-y-5 p-5 sm:p-8 md:col-span-7">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="name" label={t.contact.nameLabel} error={errors.name}>
+                <input type="text" autoComplete="name" placeholder={t.contact.namePlaceholder} {...fieldProps("name")} />
+              </Field>
+              <Field id="email" label={t.contact.emailLabel} error={errors.email}>
+                <input type="email" autoComplete="email" placeholder={t.contact.emailPlaceholder} {...fieldProps("email")} />
+              </Field>
+            </div>
+            <Field id="message" label={t.contact.messageLabel} error={errors.message}>
+              <textarea rows={6} placeholder={t.contact.messagePlaceholder} {...fieldProps("message")} className="field resize-none" />
+            </Field>
+            <button type="submit" className="button button-primary group w-full sm:w-auto">
+              {t.contact.send}
+              <FiArrowRight size={16} aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </Reveal>
         </div>
-
-        <div>
-          <label htmlFor="email" className="sr-only">
-            {t.contact.emailPlaceholder}
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder={t.contact.emailPlaceholder}
-            value={form.email}
-            onChange={handleChange}
-            className={`input ${fieldClasses}`}
-          />
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-400">{errors.email}</p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="message" className="sr-only">
-            {t.contact.messagePlaceholder}
-          </label>
-          <textarea
-            id="message"
-            name="message"
-            rows={5}
-            placeholder={t.contact.messagePlaceholder}
-            value={form.message}
-            onChange={handleChange}
-            className={`textarea ${fieldClasses} resize-none`}
-          />
-          {errors.message && (
-            <p className="mt-1 text-sm text-red-400">{errors.message}</p>
-          )}
-        </div>
-
-        <button
-          type="submit"
-          className="btn btn-primary rounded-full px-6 w-full sm:w-auto"
-        >
-          {t.contact.send}
-        </button>
-      </motion.form>
-
-      {linkedin && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="mt-10 pt-8 border-t border-border flex items-center justify-between flex-wrap gap-4"
-        >
-          <p className="text-sm text-muted">{t.contact.linkedinPrompt}</p>
-          <a
-            href={linkedin.url}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-outline rounded-full gap-2 border-border text-text hover:border-accent hover:bg-transparent hover:text-accent"
-          >
-            <FaLinkedin size={18} />
-            {t.contact.connectLinkedin}
-          </a>
-        </motion.div>
-      )}
+      </div>
     </section>
   );
 }

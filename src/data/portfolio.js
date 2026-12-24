@@ -17,6 +17,18 @@ export const profile = {
     fr: "Je transforme des idées en applications fonctionnelles et conviviales — en apportant les compétences en communication d'un enseignant et interprète à ma façon de créer et de collaborer.",
     ht: "Mwen transfòme lide an aplikasyon fonksyonèl ak fasil pou itilize — mwen pote ladrès kominikasyon yon pwofesè ak yon entèprèt nan fason mwen bati ak kolabore.",
   },
+  // Hero copy. Kept separate from `tagline` so the admin-edited tagline still
+  // has a home (About) while the hero stays short and outcome-focused.
+  headline: {
+    en: "I build websites and web apps that help schools and small businesses run online.",
+    fr: "Je crée des sites et des applications web qui aident les écoles et les petites entreprises à fonctionner en ligne.",
+    ht: "Mwen bati sitwèb ak aplikasyon web ki ede lekòl ak ti biznis fonksyone an liy.",
+  },
+  subheadline: {
+    en: "Full-stack engineer in Cap-Haïtien, Haiti. From online report cards to order dashboards, I ship production sites end to end — in English, French, and Haitian Creole.",
+    fr: "Ingénieur full-stack à Cap-Haïtien, Haïti. Des bulletins en ligne aux tableaux de bord de commandes, je livre des sites en production de bout en bout — en anglais, français et créole haïtien.",
+    ht: "Enjenyè full-stack Okap, Ayiti. Soti nan kanè an liy rive nan tablo bò pou kòmand, mwen livre sit an pwodiksyon de bout an bout — an anglè, fransè ak kreyòl ayisyen.",
+  },
   avatar: "/images/avatar.jpg",
   resumeUrl: "/resume/resume.pdf", // TODO: drop your resume here
   location: "Cap-Haïtien, Haiti",
@@ -107,6 +119,12 @@ export const currentWork = [
 export const projects = [
   {
     id: "college-beraca",
+    // One line for the Selected Work card; `description` is the long form.
+    impact: {
+      en: "Parents check report cards online; staff import grades from Excel and export report cards to PDF.",
+      fr: "Les parents consultent les bulletins en ligne ; le personnel importe les notes depuis Excel et exporte les bulletins en PDF.",
+      ht: "Paran yo gade kanè an liy; pèsonèl la enpòte nòt depi Excel epi ekspòte kanè an PDF.",
+    },
     title: "Collège Béraca",
     description: {
       en: "Website for Collège Béraca, a school in La Pointe, Port-de-Paix, Haiti — photo carousel, MENFP programs, filterable gallery, and a pre-registration form. Parents look up report cards online with a student code, and staff import grades from Excel and export every promotion's report cards to Excel or PDF from a private admin area.",
@@ -121,6 +139,12 @@ export const projects = [
   },
   {
     id: "dinnas-sweets",
+    // One line for the Selected Work card; `description` is the long form.
+    impact: {
+      en: "Online menu and order form, plus a private dashboard for requests, quotes, and weekly stats.",
+      fr: "Menu et formulaire de commande en ligne, avec un tableau de bord privé pour les demandes, devis et statistiques.",
+      ht: "Meni ak fòm kòmand an liy, ak yon tablo bò prive pou demann, devi ak estatistik chak semèn.",
+    },
     title: "Dinna's Sweets",
     description: {
       en: "Website and admin dashboard for a custom cake and dessert business in Broward County, FL — online menu, event gallery, and an order form with photo uploads. The owner manages requests, quotes, menu, and photos from a private dashboard with weekly stats.",
@@ -135,6 +159,12 @@ export const projects = [
   },
   {
     id: "inae-site",
+    // One line for the Selected Work card; `description` is the long form.
+    impact: {
+      en: "Trilingual signup site with session schedules, pricing, and MonCash/NatCash payment options.",
+      fr: "Site d'inscription trilingue avec horaires, tarifs et paiement MonCash/NatCash.",
+      ht: "Sit enskripsyon an twa lang ak orè sesyon, pri, ak opsyon peman MonCash/NatCash.",
+    },
     title: "INAE — English Speaking Practice",
     description: {
       en: "A trilingual (Creole/French/English) landing and registration site for INAE's English program — session schedules, pricing, and a signup form with NatCash/MonCash payment options.",
@@ -149,6 +179,12 @@ export const projects = [
   },
   {
     id: "ftbe",
+    // One line for the Selected Work card; `description` is the long form.
+    impact: {
+      en: "Public website for a theology university in Port-de-Paix, live on Netlify.",
+      fr: "Site public d'une université de théologie à Port-de-Paix, en ligne sur Netlify.",
+      ht: "Sitwèb piblik yon inivèsite teyoloji nan Pòdepè, an liy sou Netlify.",
+    },
     title: "Faculté Théologie Biblique Esdras (FTBE)",
     description: {
       en: "A website for FTBE, a theology university in Port-de-Paix, Haiti — my first session project, deployed live on Netlify.",
@@ -163,6 +199,12 @@ export const projects = [
   },
   {
     id: "media-production",
+    // One line for the Selected Work card; `description` is the long form.
+    impact: {
+      en: "Multi-camera switching and live streaming for the UEBH Convention Baraca.",
+      fr: "Réalisation multicaméra et diffusion en direct pour la Convention Baraca de l'UEBH.",
+      ht: "Switch plizyè kamera ak livestream pou Konvansyon Baraca UEBH la.",
+    },
     title: "Live Broadcast & Media Production",
     description: {
       en: "Ran multi-camera video switching and live streaming for the UEBH Mission's Convention Baraca (Agapao), coordinating camera feeds and stream output in real time.",

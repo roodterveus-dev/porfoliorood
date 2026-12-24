@@ -1,24 +1,20 @@
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import Work from "./components/Work";
 import About from "./components/About";
-import Projects from "./components/Projects";
 import Experience from "./components/Experience";
 import Gallery from "./components/Gallery";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
-import AnimatedBackground from "./components/AnimatedBackground";
-import ParticleField from "./components/ParticleField";
 
 export default function App() {
   return (
-    <div className="min-h-screen text-text">
-      <AnimatedBackground />
-      <ParticleField />
+    <div className="site min-h-screen text-text">
       <Navbar />
-      <main>
+      <main id="main">
         <Hero />
+        <Work />
         <About />
-        <Projects />
         <Experience />
         <Gallery />
         <Contact />
